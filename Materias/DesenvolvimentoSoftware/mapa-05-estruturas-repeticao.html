@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Mapa 05 — Estruturas de Repetição</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  width: 794px;
+  height: 1122px;
+  background: #F5F6F0;
+  font-family: 'Open Sans', 'Segoe UI', Arial, sans-serif;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* ══ HEADER ══════════════════════════════════════════════ */
+.hdr {
+  flex-shrink: 0;
+  height: 44px;
+  background: #fff;
+  border-bottom: 1px solid #E5E7DC;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+}
+.hdr-brand {
+  font-family: 'Nunito', sans-serif;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #7B1A1A;
+  text-transform: uppercase;
+  letter-spacing: 1.8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hdr-num {
+  font-size: 9.5px;
+  color: #A0A8A0;
+  font-weight: 600;
+}
+.hdr-num b { color: #7B1A1A; }
+
+/* ══ HERO — TÍTULO CENTRAL ═══════════════════════════════ */
+.hero {
+  flex-shrink: 0;
+  margin: 12px 22px 0;
+  background: linear-gradient(140deg, #7B1A1A 0%, #A52626 55%, #C0392B 100%);
+  border-radius: 18px;
+  padding: 18px 26px 16px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  box-shadow: 0 6px 24px rgba(123,26,26,0.28);
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  right: -30px; top: -30px;
+  width: 130px; height: 130px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  right: 30px; bottom: -40px;
+  width: 90px; height: 90px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+}
+.hero-icon { font-size: 46px; line-height: 1; flex-shrink: 0; }
+.hero-body { flex: 1; }
+.hero-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 26px;
+  font-weight: 900;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 1.8px;
+  line-height: 1.1;
+}
+.hero-sub {
+  font-size: 10.5px;
+  color: rgba(255,255,255,0.72);
+  font-weight: 600;
+  margin-top: 5px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+}
+.hero-tags {
+  display: flex;
+  gap: 7px;
+  margin-top: 9px;
+  flex-wrap: wrap;
+}
+.htag {
+  font-size: 8.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.htag-g { background: rgba(46,204,113,0.18); color: #58D68D; border: 1px solid rgba(46,204,113,0.3); }
+.htag-y { background: rgba(249,199,79,0.18); color: #F4D03F; border: 1px solid rgba(249,199,79,0.3); }
+.htag-b { background: rgba(52,152,219,0.18); color: #7FB3D3; border: 1px solid rgba(52,152,219,0.3); }
+
+/* ══ CONNECTOR FORK ══════════════════════════════════════ */
+.fork {
+  flex-shrink: 0;
+  height: 30px;
+  margin: 0 22px;
+  position: relative;
+}
+.fork svg { width: 100%; height: 100%; }
+
+/* ══ CARDS GRID (2×2) ════════════════════════════════════ */
+.grid {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 0 22px;
+}
+
+/* Card base */
+.card {
+  background: #fff;
+  border-radius: 13px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+  display: flex;
+  flex-direction: column;
+}
+.ch {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 13px;
+}
+.ch-ico { font-size: 20px; flex-shrink: 0; }
+.ch-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: 0.2px;
+  line-height: 1.2;
+  flex: 1;
+}
+.ch-badge {
+  font-size: 7px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  padding: 3px 7px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.22);
+  color: rgba(255,255,255,0.92);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.cb {
+  padding: 8px 13px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.it {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 9px;
+  color: #2C3E50;
+  line-height: 1.5;
+}
+.dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.hl { font-weight: 700; }
+.ct {
+  display: inline-block;
+  background: #F4F6F7;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: 'Courier New', monospace;
+  font-size: 8px;
+  letter-spacing: 0.1px;
+}
+/* execucoes minimas badge inside card */
+.exec-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 8px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-top: 2px;
+  align-self: flex-start;
+}
+
+/* BLUE — ENQUANTO */
+.blue .ch { background: #2980B9; }
+.blue .dot { background: #2980B9; }
+.blue .hl  { color: #1A5276; }
+.blue .ct  { color: #2471A3; border: 1px solid #AED6F1; }
+.blue .exec-badge { background: #EBF5FB; color: #1A5276; border: 1px solid #AED6F1; }
+
+/* TEAL — REPITA */
+.teal .ch { background: #1A9B6C; }
+.teal .dot { background: #27AE60; }
+.teal .hl  { color: #1A7A4A; }
+.teal .ct  { color: #1A7A4A; border: 1px solid #A9DFBF; }
+.teal .exec-badge { background: #EAFAF1; color: #1A7A4A; border: 1px solid #A9DFBF; }
+
+/* PURPLE — FAÇA */
+.purple .ch { background: #8E44AD; }
+.purple .dot { background: #9B59B6; }
+.purple .hl  { color: #7D3C98; }
+.purple .ct  { color: #7D3C98; border: 1px solid #D2B4DE; }
+.purple .exec-badge { background: #F5EEF8; color: #7D3C98; border: 1px solid #D2B4DE; }
+
+/* AMBER — PARA */
+.amber .ch { background: #CB4335; }
+.amber .dot { background: #E74C3C; }
+.amber .hl  { color: #A93226; }
+.amber .ct  { color: #A93226; border: 1px solid #F1948A; }
+.amber .exec-badge { background: #FDEDEC; color: #A93226; border: 1px solid #F1948A; }
+
+/* ══ TWO-COLUMN ROW ══════════════════════════════════════ */
+.row2 {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 10px 22px 0;
+}
+
+/* ══ CONCEPTS ════════════════════════════════════════════ */
+.concepts {
+  background: #1D2D44;
+  border-radius: 13px;
+  padding: 11px 15px 13px;
+}
+.sec-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+  margin-bottom: 9px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.concepts .sec-title { color: #52D98A; }
+.cgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.cpill {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 7px;
+  padding: 6px 9px;
+  font-size: 8.5px;
+  color: #A8BBCC;
+  line-height: 1.45;
+}
+.cpill b { color: #52D98A; font-weight: 800; }
+.cpill span { color: #E74C3C; font-weight: 700; }
+
+/* ══ COMPARE ═════════════════════════════════════════════ */
+.compare {
+  background: #fff;
+  border-radius: 13px;
+  padding: 11px 15px 13px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.compare .sec-title { color: #1D2D44; }
+.ctable {
+  display: grid;
+  grid-template-columns: 1fr 28px 1fr;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid #ECF0F1;
+  font-size: 8.5px;
+}
+.cc {
+  padding: 5px 9px;
+  color: #34495E;
+  background: #FDFDFD;
+  line-height: 1.5;
+}
+.cc.head {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 10px;
+  background: #F4F6F7;
+  border-bottom: 1px solid #E8EAEC;
+  text-transform: uppercase;
+}
+.cc.t { color: #1A9B6C; }
+.cc.p { color: #8E44AD; }
+.cc.vs {
+  background: #ECF0F1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  color: #9AA0A8;
+  font-size: 8px;
+}
+.clabel {
+  display: block;
+  font-size: 7px;
+  font-weight: 700;
+  color: #B2BABB;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-bottom: 1px;
+}
+.tag-stop { background: #FDEDEC; color: #A93226; font-size: 7.5px; font-weight: 800; padding: 1px 6px; border-radius: 8px; white-space: nowrap; }
+.tag-cont { background: #EBF5FB; color: #1A5276; font-size: 7.5px; font-weight: 800; padding: 1px 6px; border-radius: 8px; white-space: nowrap; }
+
+/* ══ DICA DE CONCURSO ════════════════════════════════════ */
+.dica {
+  flex-shrink: 0;
+  margin: 10px 22px 0;
+  background: #FFFBEA;
+  border: 1.5px solid #F4D03F;
+  border-radius: 11px;
+  padding: 8px 15px 9px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.dica-ico { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.dica-label {
+  font-family: 'Nunito', sans-serif;
+  font-size: 9px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #7D6608;
+  margin-bottom: 4px;
+}
+.dica-text {
+  font-size: 8.5px;
+  color: #6D5B00;
+  line-height: 1.55;
+}
+.dica-text b { color: #7B1A1A; }
+
+/* ══ REVISION STRIP ══════════════════════════════════════ */
+.revision {
+  flex-shrink: 0;
+  margin: 9px 22px 0;
+  background: #F0F3F7;
+  border-radius: 11px;
+  padding: 8px 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rev-ico { font-size: 18px; flex-shrink: 0; }
+.rev-label {
+  font-family: 'Nunito', sans-serif;
+  font-size: 8.5px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #566573;
+  margin-bottom: 4px;
+}
+.rev-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.rpill {
+  font-size: 8.5px;
+  font-weight: 700;
+  background: #1D2D44;
+  color: #52D98A;
+  padding: 2px 10px;
+  border-radius: 20px;
+}
+
+/* ══ FOOTER ══════════════════════════════════════════════ */
+.ftr {
+  margin-top: auto;
+  flex-shrink: 0;
+  height: 38px;
+  background: #1D2D44;
+  border-top: 2px solid #27AE60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+}
+.ftr-brand {
+  font-family: 'Nunito', sans-serif;
+  font-size: 9px;
+  font-weight: 900;
+  color: #27AE60;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+.ftr-meta {
+  font-size: 7.5px;
+  color: #566573;
+  text-align: center;
+}
+.ftr-meta b { color: #52D98A; }
+.ftr-num {
+  font-size: 9px;
+  color: #566573;
+  font-weight: 600;
+}
+.ftr-num b { color: #2980B9; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-brand">📚 Studei Concursos</div>
+  <div class="hdr-num">Informática · <b>Mapa #05</b></div>
+</div>
+
+<!-- HERO TITLE -->
+<div class="hero">
+  <div class="hero-icon">🔁</div>
+  <div class="hero-body">
+    <div class="hero-title">Estruturas<br>de Repetição</div>
+    <div class="hero-sub">Informática · Desenvolvimento de Software · BB 2026</div>
+    <div class="hero-tags">
+      <span class="htag htag-g">4 tipos de laço</span>
+      <span class="htag htag-y">Pré-teste vs Pós-teste</span>
+      <span class="htag htag-b">Portugol / Pseudocódigo</span>
+    </div>
+  </div>
+</div>
+
+<!-- FORK CONNECTOR -->
+<div class="fork">
+  <svg viewBox="0 0 750 30" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <line x1="375" y1="0" x2="375" y2="14" stroke="#7B1A1A" stroke-width="1.5" opacity="0.35"/>
+    <line x1="185" y1="14" x2="565" y2="14" stroke="#7B1A1A" stroke-width="1.5" opacity="0.35"/>
+    <line x1="185" y1="14" x2="185" y2="30" stroke="#2980B9" stroke-width="1.5" opacity="0.45"/>
+    <line x1="375" y1="14" x2="285" y2="30" stroke="#1A9B6C" stroke-width="1.5" opacity="0.45"/>
+    <line x1="375" y1="14" x2="465" y2="30" stroke="#8E44AD" stroke-width="1.5" opacity="0.45"/>
+    <line x1="565" y1="14" x2="565" y2="30" stroke="#CB4335" stroke-width="1.5" opacity="0.45"/>
+  </svg>
+</div>
+
+<!-- CARDS 2×2 -->
+<div class="grid">
+
+  <!-- ENQUANTO (While) -->
+  <div class="card blue">
+    <div class="ch">
+      <span class="ch-ico">⏳</span>
+      <div class="ch-title">Enquanto<br>(While)</div>
+      <span class="ch-badge">Pré-teste</span>
+    </div>
+    <div class="cb">
+      <div class="it"><div class="dot"></div><span>Testa condição <span class="hl">ANTES</span> de executar</span></div>
+      <div class="it"><div class="dot"></div><span>Pode executar <span class="hl">zero vezes</span> se falsa</span></div>
+      <div class="it"><div class="dot"></div><span>Para quando condição = <span class="hl">FALSO</span></span></div>
+      <div class="it"><div class="dot"></div><span><span class="ct">enquanto (cond) faca … fimenquanto</span></span></div>
+      <span class="exec-badge">mín. 0 execuções</span>
+    </div>
+  </div>
+
+  <!-- REPITA…ATÉ -->
+  <div class="card teal">
+    <div class="ch">
+      <span class="ch-ico">🔄</span>
+      <div class="ch-title">Repita…<br>Até</div>
+      <span class="ch-badge">Pós-teste</span>
+    </div>
+    <div class="cb">
+      <div class="it"><div class="dot"></div><span>Testa condição <span class="hl">APÓS</span> executar</span></div>
+      <div class="it"><div class="dot"></div><span>Executa <span class="hl">pelo menos 1×</span> sempre</span></div>
+      <div class="it"><div class="dot"></div><span>Para quando condição = <span class="hl">VERDADEIRO</span></span></div>
+      <div class="it"><div class="dot"></div><span><span class="ct">repita … ate (cond)</span></span></div>
+      <span class="exec-badge">mín. 1 execução</span>
+    </div>
+  </div>
+
+  <!-- FAÇA…ENQUANTO -->
+  <div class="card purple">
+    <div class="ch">
+      <span class="ch-ico">🔃</span>
+      <div class="ch-title">Faça…<br>Enquanto</div>
+      <span class="ch-badge">Pós-teste</span>
+    </div>
+    <div class="cb">
+      <div class="it"><div class="dot"></div><span>Testa condição <span class="hl">APÓS</span> executar</span></div>
+      <div class="it"><div class="dot"></div><span>Executa <span class="hl">pelo menos 1×</span> sempre</span></div>
+      <div class="it"><div class="dot"></div><span>Para quando condição = <span class="hl">FALSO</span></span></div>
+      <div class="it"><div class="dot"></div><span><span class="ct">faca … enquanto (cond)</span></span></div>
+      <span class="exec-badge">mín. 1 execução</span>
+    </div>
+  </div>
+
+  <!-- PARA (For) -->
+  <div class="card amber">
+    <div class="ch">
+      <span class="ch-ico">🔢</span>
+      <div class="ch-title">Para<br>(For)</div>
+      <span class="ch-badge">Contagem</span>
+    </div>
+    <div class="cb">
+      <div class="it"><div class="dot"></div><span>Número de iterações <span class="hl">pré-definido</span></span></div>
+      <div class="it"><div class="dot"></div><span>Parâmetros: início, fim, <span class="hl">passo</span></span></div>
+      <div class="it"><div class="dot"></div><span>Variável de controle <span class="hl">automática</span></span></div>
+      <div class="it"><div class="dot"></div><span><span class="ct">para i de X ate Y passo Z faca … fimpara</span></span></div>
+      <span class="exec-badge">mín. 0 execuções</span>
+    </div>
+  </div>
+
+</div><!-- /grid -->
+
+<!-- ROW: CONCEITOS + COMPARAÇÃO -->
+<div class="row2">
+
+  <!-- CONCEITOS-CHAVE -->
+  <div class="concepts">
+    <div class="sec-title">💡 Conceitos-Chave</div>
+    <div class="cgrid">
+      <div class="cpill"><b>Loop / Laço</b><br>Bloco repetido N vezes</div>
+      <div class="cpill"><b>Iteração</b><br>Uma execução do bloco</div>
+      <div class="cpill"><b>Break</b><br>Interrompe o laço</div>
+      <div class="cpill"><b>Continue</b><br>Pula p/ próxima iteração</div>
+      <div class="cpill"><b>Aninhamento</b><br>Loop dentro de outro loop</div>
+      <div class="cpill"><b>Laço infinito</b><br><span>⚠ condição nunca muda</span></div>
+    </div>
+  </div>
+
+  <!-- COMPARAÇÃO Repita vs Faça -->
+  <div class="compare">
+    <div class="sec-title">⚖ Repita…Até vs Faça…Enquanto</div>
+    <div class="ctable">
+      <div class="cc head t">Repita…Até</div>
+      <div class="cc vs">vs</div>
+      <div class="cc head p">Faça…Enquanto</div>
+
+      <div class="cc">
+        <span class="clabel">Tipo de teste</span>
+        <span class="tag-stop">Saída</span>
+      </div>
+      <div class="cc vs">≠</div>
+      <div class="cc">
+        <span class="clabel">Tipo de teste</span>
+        <span class="tag-cont">Continuidade</span>
+      </div>
+
+      <div class="cc">
+        <span class="clabel">Para quando</span>
+        condição = <strong>VERDADEIRO</strong>
+      </div>
+      <div class="cc vs">≠</div>
+      <div class="cc">
+        <span class="clabel">Para quando</span>
+        condição = <strong>FALSO</strong>
+      </div>
+
+      <div class="cc">
+        <span class="clabel">Origem</span>
+        Pascal · Portugol BR
+      </div>
+      <div class="cc vs"></div>
+      <div class="cc">
+        <span class="clabel">Origem</span>
+        C / Java / C#
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- DICA DE CONCURSO -->
+<div class="dica">
+  <div class="dica-ico">🎯</div>
+  <div>
+    <div class="dica-label">Dica de Concurso — Ponto mais cobrado</div>
+    <div class="dica-text">
+      <b>Repita…Até</b> encerra quando condição é <b>VERDADEIRA</b> (condição de saída).
+      <b>Faça…Enquanto</b> encerra quando condição é <b>FALSA</b> (condição de continuidade).
+      Para converter um no outro, basta <b>inverter a condição</b> (aplicar NÃO/NOT).
+      Ambos garantem ao menos 1 execução. Fique atento ao enunciado: "para quando" ≠ "enquanto".
+    </div>
+  </div>
+</div>
+
+<!-- REVISÃO -->
+<div class="revision">
+  <div class="rev-ico">⏰</div>
+  <div>
+    <div class="rev-label">Cronograma de Revisão — Espaçamento Crescente</div>
+    <div class="rev-pills">
+      <span class="rpill">Hoje</span>
+      <span class="rpill">+ 1 dia</span>
+      <span class="rpill">+ 3 dias</span>
+      <span class="rpill">+ 7 dias</span>
+      <span class="rpill">+ 30 dias</span>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="ftr">
+  <div class="ftr-brand">📚 Studei Concursos</div>
+  <div class="ftr-meta">Informática · Desenvolvimento de Software &nbsp;·&nbsp; BB 2026<br>
+    Revise em: <b>+1 · +3 · +7 · +30 dias</b>
+  </div>
+  <div class="ftr-num">Mapa <b>#05</b></div>
+</div>
+
+</body>
+</html>
