@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(cat \"C:/Users/marce/.claude/plugins/marketplaces/claude-plugins-official/plugins/example-plugin/skills/\"*/SKILL.md)",
+      "Bash(mkdir -p \"C:/Users/marce/.claude/plugins/marketplaces/claude-plugins-official/plugins/studei-revisor/.claude-plugin\")",
+      "Bash(mkdir -p \"C:/Users/marce/.claude/plugins/marketplaces/claude-plugins-official/plugins/studei-revisor/skills/revisar-mapa\")",
+      "Bash(mkdir -p \"C:/Users/marce/.claude/plugins/cache/claude-plugins-official/studei-revisor/1.0.0\")",
+      "Bash(cp -r \"C:/Users/marce/.claude/plugins/marketplaces/claude-plugins-official/plugins/studei-revisor/.\" \"C:/Users/marce/.claude/plugins/cache/claude-plugins-official/studei-revisor/1.0.0/\")",
+      "Bash(pip show:*)",
+      "Bash(python scripts/gerar-mapa-pdf.py \"Materias/DesenvolvimentoSoftware/mapa-05-estruturas-repeticao.html\")",
+      "Read(//c/Users/marce/.claude/**)",
+      "Read(//c/Users/marce/.claude/skills/**)",
+      "Bash(yt-dlp --version)",
+      "Bash(notebooklm status:*)",
+      "Bash(notebooklm source:*)",
+      "Bash(chcp 65001)",
+      "Bash(PYTHONIOENCODING=utf-8 notebooklm source:*)",
+      "Bash(PYTHONIOENCODING=utf-8 notebooklm generate:*)",
+      "Bash(PYTHONIOENCODING=utf-8 notebooklm ask:*)",
+      "mcp__claude_ai_Canva__generate-design",
+      "Bash(python -c \"import weasyprint; print\\('weasyprint ok'\\)\")",
+      "Bash(python -c \"import pdfkit; print\\('pdfkit ok'\\)\")",
+      "Bash(python -c \"import reportlab; print\\('reportlab ok'\\)\")",
+      "Bash(where chrome:*)",
+      "Bash(where chromium:*)",
+      "Read(//c/Program Files/Google/Chrome/Application/**)",
+      "Bash('/c/Program Files/Google/Chrome/Application/chrome.exe' --headless=new --disable-gpu --no-sandbox '--print-to-pdf=C:/Users/marce/OneDrive/02. Pessoal/Estudo/studei-concursos/Materias/DesenvolvimentoSoftware/Aula01-EstruturasDadosAlgoritmos/resumo-01-metodos-ordenacao.pdf' --print-to-pdf-no-header --no-pdf-header-footer 'file:///C:/Users/marce/OneDrive/02. Pessoal/Estudo/studei-concursos/Materias/DesenvolvimentoSoftware/Aula01-EstruturasDadosAlgoritmos/resumo-01-metodos-ordenacao.html')",
+      "Bash(echo \"Exit code: $?\")",
+      "Bash(echo \"Exit: $?\")"
+    ]
+  }
+}
