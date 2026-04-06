@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Métodos de Ordenação</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<style>
+
+:root {
+  --navy:     #0d1f3c;
+  --navy-mid: #1a3a6b;
+  --blue:     #1d6fa4;
+  --blue-lt:  #e0f0fa;
+  --green:    #0f7040;
+  --green-lt: #d8f5e8;
+  --red:      #b81c1c;
+  --red-lt:   #fce8e8;
+  --amber:    #a05c00;
+  --amber-lt: #fef0d0;
+  --purple:   #5b21b6;
+  --ink:      #111827;
+  --ink-soft: #374151;
+  --muted:    #6b7280;
+  --rule:     #e5e7eb;
+  --bg:       #f6f8fc;
+  --white:    #ffffff;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--ink);
+  background: #c0cad8;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* ── PAGE ── */
+.page {
+  width: 210mm;
+  min-height: 297mm;
+  background: var(--white);
+  margin: 0 auto 16px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  page-break-after: always;
+  overflow: hidden;
+}
+.page:last-child { page-break-after: avoid; margin-bottom: 0; }
+
+/* ── HERO ── */
+.hero {
+  background: var(--navy);
+  padding: 14px 18px 12px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 5px;
+  background: linear-gradient(to bottom, #5bc4ef, #2ECC71);
+}
+.hero-inner { position: relative; display: flex; align-items: flex-end; justify-content: space-between; }
+.hero-label { font-size: 7.5px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.38); margin-bottom: 3px; }
+.hero-title { font-family: 'Syne', sans-serif; font-size: 27px; font-weight: 800; color: #fff; letter-spacing: -0.5px; line-height: 1; }
+.hero-title em { font-style: normal; color: #5bc4ef; }
+.hero-sub { font-size: 8.5px; color: rgba(255,255,255,0.35); margin-top: 3px; }
+.hero-num { font-family: 'Syne', sans-serif; font-size: 52px; font-weight: 800; color: rgba(255,255,255,0.06); line-height: 1; letter-spacing: -2px; }
+.hero-of { font-size: 7px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.22); text-align: right; margin-top: 2px; }
+
+/* ── CONTENT ── */
+.content { padding: 12px 16px 26px; flex: 1; }
+
+/* ── SECTION DIVIDER ── */
+.sec { display: flex; align-items: center; gap: 8px; margin: 12px 0 7px; }
+.sec-line { flex: 1; height: 1px; background: var(--rule); }
+.sec-label { font-size: 7px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+
+/* ── GRIDS ── */
+.g2  { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.g3  { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.g21 { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 10px; margin-bottom: 10px; }
+.g1  { margin-bottom: 10px; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 12px 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+.card.shaded { background: var(--bg); }
+.card.stable   { border-left: 4px solid var(--green); }
+.card.unstable { border-left: 4px solid var(--red); }
+
+/* ── CARD HEAD ── */
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 7px; }
+.card-name { font-size: 12px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: 7px; font-weight: 600; padding: 2px 7px; border-radius: 3px; background: var(--blue-lt); color: var(--blue); white-space: nowrap; }
+.badge { font-size: 7px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; padding: 2px 8px; border-radius: 3px; flex-shrink: 0; }
+.badge.s { background: var(--green-lt); color: var(--green); }
+.badge.i { background: var(--red-lt); color: var(--red); }
+
+/* ── BULLETS ── */
+ul.bl { list-style: none; padding: 0; }
+ul.bl li {
+  position: relative;
+  padding: 2px 0 2px 14px;
+  font-size: 10.5px;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+ul.bl li::before {
+  content: '›';
+  position: absolute;
+  left: 2px;
+  color: var(--blue);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.3;
+}
+ul.bl li b { color: var(--ink); font-weight: 600; }
+
+/* ── SPEED METER ── */
+.speed-wrap { margin-top: 8px; }
+.speed-header { display: flex; justify-content: space-between; margin-bottom: 3px; }
+.speed-title { font-size: 7px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+.speed-label { font-size: 7px; font-weight: 600; }
+.speed-track { height: 5px; background: var(--rule); border-radius: 99px; overflow: hidden; }
+.speed-fill { height: 100%; border-radius: 99px; }
+.speed-slow .speed-label { color: var(--red); }   .speed-slow .speed-fill { background: var(--red); }
+.speed-mid  .speed-label { color: var(--amber); } .speed-mid  .speed-fill { background: var(--amber); }
+.speed-fast .speed-label { color: var(--green); } .speed-fast .speed-fill { background: var(--green); }
+
+/* ── CPX MINI ── */
+.cpx { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-top: 8px; }
+.cpx-item { border-radius: 5px; padding: 4px 6px; text-align: center; }
+.cpx-item .cl { display: block; font-size: 6.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 2px; opacity: 0.65; }
+.cpx-item .cv { font-family: 'DM Mono', monospace; font-size: 9.5px; font-weight: 500; display: block; }
+.cpx-b  { background: #f0fdf4; } .cpx-b  .cl,.cpx-b  .cv { color: var(--green); }
+.cpx-m  { background: #eff6ff; } .cpx-m  .cl,.cpx-m  .cv { color: var(--blue); }
+.cpx-p  { background: #fff1f2; } .cpx-p  .cl,.cpx-p  .cv { color: var(--red); }
+.cpx-g  { background: #f0fdf4; } .cpx-g  .cl,.cpx-g  .cv { color: var(--green); }
+.cpx-am { background: #fef3c7; } .cpx-am .cl,.cpx-am .cv { color: var(--amber); }
+
+/* ── TABELA ── */
+.tbl { width: 100%; border-collapse: collapse; font-size: 10px; }
+.tbl thead tr { border-bottom: 2px solid var(--navy-mid); }
+.tbl thead th { padding: 6px 9px; text-align: left; font-size: 7px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--navy-mid); }
+.tbl tbody td { padding: 5.5px 9px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.tbl tbody tr:last-child td { border-bottom: none; }
+.tbl tbody tr:nth-child(even) td { background: var(--bg); }
+.tbl .tn { font-weight: 600; font-size: 10.5px; }
+.tbl .tc { font-size: 7px; font-weight: 600; background: var(--blue-lt); color: var(--blue); padding: 2px 7px; border-radius: 3px; }
+.tbl .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 4px; vertical-align: middle; }
+.dot-y { background: var(--green); } .dot-n { background: var(--red); }
+.g  { font-family: 'DM Mono',monospace; font-size: 9.5px; font-weight: 500; color: var(--green); }
+.b  { font-family: 'DM Mono',monospace; font-size: 9.5px; font-weight: 500; color: var(--blue); }
+.r  { font-family: 'DM Mono',monospace; font-size: 9.5px; font-weight: 500; color: var(--red); }
+.am { font-family: 'DM Mono',monospace; font-size: 9.5px; font-weight: 400; color: var(--muted); }
+
+/* ── STABILITY TAGS ── */
+.stab-row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin-top: 7px; }
+.stab-lbl { font-size: 7.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; min-width: 56px; }
+.stab-lbl.y { color: var(--green); } .stab-lbl.n { color: var(--red); }
+.tag { font-size: 8px; font-weight: 500; padding: 2px 8px; border-radius: 99px; }
+.tag.y { background: var(--green-lt); color: var(--green); border: 1px solid #a7f3c8; }
+.tag.n { background: var(--red-lt);   color: var(--red);   border: 1px solid #fca5a5; }
+
+/* ── WIDE ALGO CARD (full-width, 2-col internal) ── */
+.wide-card {
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.wide-card.stable   { border-left: 4px solid var(--green); }
+.wide-card.unstable { border-left: 4px solid var(--red); }
+.wide-inner { display: grid; grid-template-columns: 1fr 1.1fr; gap: 0; }
+.wide-text { padding: 12px 14px; border-right: 1px solid var(--rule); }
+.wide-visual { padding: 12px 14px; background: var(--bg); display: flex; flex-direction: column; justify-content: center; }
+.wide-visual-title { font-size: 7px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 6px; text-align: center; }
+
+/* ── ALERTS ── */
+.alert { padding: 10px 14px; border-radius: 0 8px 8px 0; border-left: 4px solid var(--amber); background: var(--amber-lt); margin-bottom: 10px; }
+.alert-title { font-size: 7.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--amber); margin-bottom: 5px; }
+.alert p { font-size: 10.5px; line-height: 1.65; color: #78350f; }
+.alert p b { color: #7c2d12; }
+
+/* ── QUESTÕES 2-COL ── */
+.q-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.q-col {}
+.q-item { display: flex; align-items: flex-start; gap: 8px; padding: 5.5px 0; border-bottom: 1px dashed var(--rule); }
+.q-item:last-child { border-bottom: none; }
+.q-text { flex: 1; font-style: italic; font-size: 10px; color: var(--ink-soft); line-height: 1.5; }
+.verdict { font-size: 7.5px; font-weight: 700; letter-spacing: 0.5px; padding: 2px 9px; border-radius: 4px; flex-shrink: 0; margin-top: 1px; }
+.vc { background: var(--green); color: #fff; }
+.ve { background: var(--red);   color: #fff; }
+
+/* ── DIAGRAM (inside wide-visual) ── */
+.diagram-wrap { background: var(--white); border: 1px solid var(--rule); border-radius: 6px; padding: 8px; margin-bottom: 8px; }
+.diagram-title { font-size: 7px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 5px; text-align: center; }
+
+/* ── CHART ── */
+.chart-wrap { position: relative; height: 215px; }
+
+/* ── RANKING ── */
+.rank-table { width: 100%; }
+.rank-row { display: flex; align-items: center; gap: 8px; padding: 3.5px 0; border-bottom: 1px solid var(--rule); }
+.rank-row:last-child { border-bottom: none; }
+.rank-name { font-family: 'DM Mono', monospace; font-size: 9px; font-weight: 500; width: 95px; flex-shrink: 0; }
+.rank-case { font-size: 7.5px; color: var(--muted); width: 80px; flex-shrink: 0; }
+.rank-track { flex: 1; height: 9px; background: var(--rule); border-radius: 99px; overflow: hidden; }
+.rank-fill { height: 100%; border-radius: 99px; }
+.rank-label { font-size: 7.5px; font-weight: 600; width: 42px; text-align: right; flex-shrink: 0; }
+
+/* ── BIG-O GRID ── */
+.bigo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: 6px; }
+.bigo-row { display: flex; align-items: center; gap: 7px; padding: 3.5px 8px; background: var(--bg); border-radius: 4px; }
+.bigo-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.bigo-n { font-family: 'DM Mono', monospace; font-size: 9px; font-weight: 500; flex: 1; }
+.bigo-k { font-size: 8.5px; color: var(--muted); }
+
+/* ── FOOTER ── */
+.foot { position: absolute; bottom: 0; left: 0; right: 0; height: 14px; background: var(--navy); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+.foot span { font-size: 6.5px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.28); }
+
+@page { size: A4; margin: 0; }
+@media print { body { background: white; } .page { margin: 0; } }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     PG 1 — FUNDAMENTOS + TABELA + O(n²)
+══════════════════════════════════════════ -->
+<div class="page">
+  <div class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-label">Informática · Desenvolvimento de Software · Aula 01</div>
+        <div class="hero-title">Métodos de <em>Ordenação</em></div>
+        <div class="hero-sub">Conceitos Básicos · Complexidade · BB 2026 — Estratégia Concursos</div>
+      </div>
+      <div style="text-align:right"><div class="hero-num">01</div><div class="hero-of">de 03</div></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <div class="sec"><div class="sec-line"></div><div class="sec-label">Fundamentos</div><div class="sec-line"></div></div>
+    <div class="g2">
+
+      <div class="card shaded">
+        <div class="card-head"><div class="card-name">Definição</div></div>
+        <ul class="bl">
+          <li><b>Algoritmos</b> que posicionam elementos em uma ordem definida</li>
+          <li>Objetivo: <b>acesso rápido e eficiente</b> aos dados</li>
+          <li>Aplicados sobre estruturas de dados — vetores e listas</li>
+          <li>Principais: Bubble, Insertion, Selection, Quick, Shell, Merge, Heap</li>
+        </ul>
+      </div>
+
+      <div class="card shaded">
+        <div class="card-head"><div class="card-name">Estabilidade</div></div>
+        <ul class="bl">
+          <li><b>Estável:</b> preserva a ordem relativa de elementos com chaves iguais</li>
+          <li><b>Instável:</b> pode alterar a posição relativa de chaves idênticas</li>
+        </ul>
+        <div class="stab-row">
+          <span class="stab-lbl y">Estáveis</span>
+          <span class="tag y">BubbleSort</span>
+          <span class="tag y">InsertionSort</span>
+          <span class="tag y">MergeSort</span>
+        </div>
+        <div class="stab-row">
+          <span class="stab-lbl n">Instáveis</span>
+          <span class="tag n">SelectionSort</span>
+          <span class="tag n">QuickSort</span>
+          <span class="tag n">HeapSort</span>
+          <span class="tag n">ShellSort</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="sec"><div class="sec-line"></div><div class="sec-label">Tabela Comparativa — Todos os Algoritmos</div><div class="sec-line"></div></div>
+    <div class="card g1" style="padding: 0 14px;">
+      <table class="tbl">
+        <thead>
+          <tr><th>Algoritmo</th><th>Tipo</th><th>Estável</th><th>Melhor Caso</th><th>Caso Médio</th><th>Pior Caso</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="tn">BubbleSort</td><td><span class="tc">Troca</span></td><td><span class="dot dot-y"></span>Sim</td><td class="g">O(n)</td><td class="r">O(n²)</td><td class="r">O(n²)</td></tr>
+          <tr><td class="tn">InsertionSort</td><td><span class="tc">Inserção</span></td><td><span class="dot dot-y"></span>Sim</td><td class="g">O(n)</td><td class="r">O(n²)</td><td class="r">O(n²)</td></tr>
+          <tr><td class="tn">SelectionSort</td><td><span class="tc">Seleção</span></td><td><span class="dot dot-n"></span>Não</td><td class="r">O(n²)</td><td class="r">O(n²)</td><td class="r">O(n²)</td></tr>
+          <tr><td class="tn">QuickSort</td><td><span class="tc">Troca</span></td><td><span class="dot dot-n"></span>Não</td><td class="g">O(n log n)</td><td class="g">O(n log n)</td><td class="r">O(n²)</td></tr>
+          <tr><td class="tn">ShellSort</td><td><span class="tc">Inserção</span></td><td><span class="dot dot-n"></span>Não</td><td class="g">O(n log n)</td><td class="am">Dep. do gap</td><td class="r">O(n²)</td></tr>
+          <tr><td class="tn">MergeSort</td><td><span class="tc">Intercalação</span></td><td><span class="dot dot-y"></span>Sim</td><td class="g">O(n log n)</td><td class="g">O(n log n)</td><td class="g">O(n log n)</td></tr>
+          <tr><td class="tn">HeapSort</td><td><span class="tc">Seleção</span></td><td><span class="dot dot-n"></span>Não</td><td class="g">O(n log n)</td><td class="g">O(n log n)</td><td class="g">O(n log n)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec"><div class="sec-line"></div><div class="sec-label">Algoritmos de Ordem Quadrática O(n²)</div><div class="sec-line"></div></div>
+    <div class="g3">
+
+      <div class="card stable">
+        <div class="card-head">
+          <div class="card-name">BubbleSort <span class="chip">Troca</span></div>
+          <span class="badge s">Estável</span>
+        </div>
+        <ul class="bl">
+          <li>Compara <b>pares adjacentes</b> continuamente</li>
+          <li>O maior elemento "sobe" a cada passagem</li>
+          <li>Após n−1 iterações, lista ordenada</li>
+          <li>Simples mas lento para listas grandes</li>
+        </ul>
+        <div class="cpx">
+          <div class="cpx-item cpx-b"><span class="cl">Melhor</span><span class="cv">O(n)</span></div>
+          <div class="cpx-item cpx-p"><span class="cl">Médio</span><span class="cv">O(n²)</span></div>
+          <div class="cpx-item cpx-p"><span class="cl">Pior</span><span class="cv">O(n²)</span></div>
+        </div>
+        <div class="speed-wrap speed-slow">
+          <div class="speed-header"><span class="speed-title">Velocidade Relativa</span><span class="speed-label">Lento</span></div>
+          <div class="speed-track"><div class="speed-fill" style="width:15%"></div></div>
+        </div>
+      </div>
+
+      <div class="card stable">
+        <div class="card-head">
+          <div class="card-name">InsertionSort <span class="chip">Inserção</span></div>
+          <span class="badge s">Estável</span>
+        </div>
+        <ul class="bl">
+          <li>Esquerda <b>ordenada</b> / direita pendente</li>
+          <li>Cada elemento inserido na posição correta</li>
+          <li>Ótimo para listas <b>quase ordenadas</b></li>
+          <li>Desempenho melhor que BubbleSort</li>
+        </ul>
+        <div class="cpx">
+          <div class="cpx-item cpx-b"><span class="cl">Melhor</span><span class="cv">O(n)</span></div>
+          <div class="cpx-item cpx-p"><span class="cl">Médio</span><span class="cv">O(n²)</span></div>
+          <div class="cpx-item cpx-p"><span class="cl">Pior</span><span class="cv">O(n²)</span></div>
+        </div>
+        <div class="speed-wrap speed-slow">
+          <div class="speed-header"><span class="speed-title">Velocidade Relativa</span><span class="speed-label">Lento</span></div>
+          <div class="speed-track"><div class="speed-fill" style="width:25%"></div></div>
+        </div>
+      </div>
+
+      <div class="card unstable">
+        <div class="card-head">
+          <div class="card-name">SelectionSort <span class="chip">Seleção</span></div>
+          <span class="badge i">Instável</span>
+        </div>
+        <ul class="bl">
+          <li>Seleciona o <b>menor elemento</b> e troca com início</li>
+          <li>Poucas operações de <b>swap</b> — ponto forte</li>
+          <li>O(n²) em <b>todos os casos</b>, sem exceção</li>
+          <li>Melhor que Bubble, pior que Insertion</li>
+        </ul>
+        <div class="cpx">
+          <div class="cpx-item cpx-p"><span class="cl">Melhor</span><span class="cv">O(n²)</span></div>
+          <div class="cpx-item cpx-p"><span class="cl">Médio</span><span class="cv">O(n²)</span></div>
+          <div class="cpx-item cpx-p"><span class="cl">Pior</span><span class="cv">O(n²)</span></div>
+        </div>
+        <div class="speed-wrap speed-slow">
+          <div class="speed-header"><span class="speed-title">Velocidade Relativa</span><span class="speed-label">Lento</span></div>
+          <div class="speed-track"><div class="speed-fill" style="width:18%"></div></div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+  <div class="foot"><span>Banco do Brasil 2026 · Desenvolvimento de Software</span><span>Estratégia Concursos · Aula 01</span></div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PG 2 — ALGORITMOS EFICIENTES + QUESTÕES
+══════════════════════════════════════════ -->
+<div class="page">
+  <div class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-label">Informática · Desenvolvimento de Software · Aula 01</div>
+        <div class="hero-title">Algoritmos <em>Eficientes</em></div>
+        <div class="hero-sub">O(n log n) · QuickSort · ShellSort · MergeSort · HeapSort · Questões</div>
+      </div>
+      <div style="text-align:right"><div class="hero-num">02</div><div class="hero-of">de 03</div></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="sec"><div class="sec-line"></div><div class="sec-label">Algoritmos Eficientes — O(n log n)</div><div class="sec-line"></div></div>
+
+    <!-- QUICKSORT — card wide, 2-col interno -->
+    <div class="wide-card unstable">
+      <div class="wide-inner">
+        <div class="wide-text">
+          <div class="card-head">
+            <div class="card-name">QuickSort <span class="chip">Troca · Divisão-e-Conquista</span></div>
+            <span class="badge i">Instável</span>
+          </div>
+          <ul class="bl">
+            <li>Escolhe um elemento <b>pivô</b> e particiona a lista</li>
+            <li>Esquerda: elementos <b>menores</b> que o pivô</li>
+            <li>Direita: elementos <b>maiores</b> que o pivô</li>
+            <li>Cada parte é ordenada <b>recursivamente</b></li>
+            <li><b>Mais rápido na prática</b> — muito utilizado</li>
+            <li>Pior caso O(n²) quando o pivô é mal escolhido</li>
+          </ul>
+          <div class="cpx">
+            <div class="cpx-item cpx-b"><span class="cl">Melhor</span><span class="cv">O(n log n)</span></div>
+            <div class="cpx-item cpx-m"><span class="cl">Médio</span><span class="cv">O(n log n)</span></div>
+            <div class="cpx-item cpx-p"><span class="cl">Pior</span><span class="cv">O(n²)</span></div>
+          </div>
+        </div>
+        <div class="wide-visual">
+          <div class="wide-visual-title">Etapa de Partição — Pivô = 5</div>
+          <svg viewBox="0 0 290 80" width="100%" style="display:block">
+            <!-- Antes -->
+            <text x="2" y="11" font-family="DM Mono,monospace" font-size="8" fill="#9ca3af" font-weight="600">ANTES</text>
+            <g transform="translate(52,0)">
+              <rect x="0"  y="2" width="26" height="16" rx="3" fill="#dbeafe" stroke="#1d6fa4" stroke-width="0.8"/>
+              <rect x="30" y="2" width="26" height="16" rx="3" fill="#dbeafe" stroke="#1d6fa4" stroke-width="0.8"/>
+              <rect x="60" y="2" width="26" height="16" rx="3" fill="#dbeafe" stroke="#1d6fa4" stroke-width="0.8"/>
+              <rect x="90" y="2" width="26" height="16" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+              <rect x="120" y="2" width="26" height="16" rx="3" fill="#dbeafe" stroke="#1d6fa4" stroke-width="0.8"/>
+              <rect x="150" y="2" width="26" height="16" rx="3" fill="#dbeafe" stroke="#1d6fa4" stroke-width="0.8"/>
+              <rect x="180" y="2" width="26" height="16" rx="3" fill="#dbeafe" stroke="#1d6fa4" stroke-width="0.8"/>
+              <text x="13"  y="14" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#1d6fa4" font-weight="500">3</text>
+              <text x="43"  y="14" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#1d6fa4" font-weight="500">7</text>
+              <text x="73"  y="14" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#1d6fa4" font-weight="500">1</text>
+              <text x="103" y="14" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#a05c00" font-weight="700">5</text>
+              <text x="133" y="14" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#1d6fa4" font-weight="500">9</text>
+              <text x="163" y="14" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#1d6fa4" font-weight="500">2</text>
+              <text x="193" y="14" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#1d6fa4" font-weight="500">4</text>
+              <text x="103" y="27" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="7" fill="#a05c00">pivô</text>
+            </g>
+            <!-- seta -->
+            <text x="144" y="46" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="9" fill="#9ca3af">↓  particionar</text>
+            <!-- Depois -->
+            <text x="2" y="64" font-family="DM Mono,monospace" font-size="8" fill="#9ca3af" font-weight="600">DEPOIS</text>
+            <g transform="translate(52,52)">
+              <rect x="0"  y="2" width="26" height="16" rx="3" fill="#d8f5e8" stroke="#0f7040" stroke-width="0.8"/>
+              <rect x="30" y="2" width="26" height="16" rx="3" fill="#d8f5e8" stroke="#0f7040" stroke-width="0.8"/>
+              <rect x="60" y="2" width="26" height="16" rx="3" fill="#d8f5e8" stroke="#0f7040" stroke-width="0.8"/>
+              <rect x="90" y="2" width="26" height="16" rx="3" fill="#d8f5e8" stroke="#0f7040" stroke-width="0.8"/>
+              <rect x="122" y="2" width="26" height="16" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+              <rect x="152" y="2" width="26" height="16" rx="3" fill="#fce8e8" stroke="#b81c1c" stroke-width="0.8"/>
+              <rect x="182" y="2" width="26" height="16" rx="3" fill="#fce8e8" stroke="#b81c1c" stroke-width="0.8"/>
+              <text x="13"  y="14" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#0f7040">3</text>
+              <text x="43"  y="14" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#0f7040">1</text>
+              <text x="73"  y="14" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#0f7040">2</text>
+              <text x="103" y="14" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#0f7040">4</text>
+              <text x="135" y="14" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#a05c00" font-weight="700">5</text>
+              <text x="165" y="14" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#b81c1c">7</text>
+              <text x="195" y="14" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#b81c1c">9</text>
+              <text x="50"  y="27" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="7" fill="#0f7040">≤ pivô</text>
+              <text x="135" y="27" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="7" fill="#a05c00">pivô</text>
+              <text x="180" y="27" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="7" fill="#b81c1c">&gt; pivô</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- MERGESORT — card wide, 2-col interno -->
+    <div class="wide-card stable">
+      <div class="wide-inner">
+        <div class="wide-text">
+          <div class="card-head">
+            <div class="card-name">MergeSort <span class="chip">Intercalação · D&C</span></div>
+            <span class="badge s">Estável</span>
+          </div>
+          <ul class="bl">
+            <li>Estratégia <b>Divisão-e-Conquista</b> recursiva</li>
+            <li>Divide a lista em <b>duas metades</b> repetidamente</li>
+            <li>Ordena cada metade e depois <b>intercala</b> os resultados</li>
+            <li>O(n log n) <b>garantido</b> em todos os casos</li>
+            <li>Desvantagem: requer <b>memória auxiliar</b> proporcional a n</li>
+          </ul>
+          <div class="cpx">
+            <div class="cpx-item cpx-b"><span class="cl">Melhor</span><span class="cv">O(n log n)</span></div>
+            <div class="cpx-item cpx-g"><span class="cl">Médio</span><span class="cv">O(n log n)</span></div>
+            <div class="cpx-item cpx-g"><span class="cl">Pior</span><span class="cv">O(n log n)</span></div>
+          </div>
+        </div>
+        <div class="wide-visual">
+          <div class="wide-visual-title">Dividir → Ordenar → Intercalar</div>
+          <svg viewBox="0 0 265 108" width="100%" style="display:block">
+            <!-- Nível 0 -->
+            <rect x="82" y="4" width="100" height="17" rx="3" fill="#dbeafe" stroke="#1d6fa4" stroke-width="0.9"/>
+            <text x="132" y="15.5" text-anchor="middle" font-family="DM Mono,monospace" font-size="8.5" fill="#1d6fa4">9  6  2  9  1</text>
+            <!-- Linhas -->
+            <line x1="108" y1="21" x2="60"  y2="36" stroke="#cbd5e1" stroke-width="0.8" stroke-dasharray="3,2"/>
+            <line x1="156" y1="21" x2="204" y2="36" stroke="#cbd5e1" stroke-width="0.8" stroke-dasharray="3,2"/>
+            <!-- Nível 1 -->
+            <rect x="26"  y="36" width="68" height="17" rx="3" fill="#dbeafe" stroke="#1d6fa4" stroke-width="0.9"/>
+            <rect x="174" y="36" width="52" height="17" rx="3" fill="#dbeafe" stroke="#1d6fa4" stroke-width="0.9"/>
+            <text x="60"  y="47.5" text-anchor="middle" font-family="DM Mono,monospace" font-size="8.5" fill="#1d6fa4">9  6  2</text>
+            <text x="200" y="47.5" text-anchor="middle" font-family="DM Mono,monospace" font-size="8.5" fill="#1d6fa4">9  1</text>
+            <!-- Linhas -->
+            <line x1="46"  y1="53" x2="22"  y2="68" stroke="#cbd5e1" stroke-width="0.8" stroke-dasharray="3,2"/>
+            <line x1="74"  y1="53" x2="90"  y2="68" stroke="#cbd5e1" stroke-width="0.8" stroke-dasharray="3,2"/>
+            <line x1="188" y1="53" x2="174" y2="68" stroke="#cbd5e1" stroke-width="0.8" stroke-dasharray="3,2"/>
+            <line x1="212" y1="53" x2="226" y2="68" stroke="#cbd5e1" stroke-width="0.8" stroke-dasharray="3,2"/>
+            <!-- Nível 2 — folhas -->
+            <rect x="6"   y="68" width="34" height="17" rx="3" fill="#f0fdf4" stroke="#0f7040" stroke-width="0.9"/>
+            <rect x="76"  y="68" width="26" height="17" rx="3" fill="#f0fdf4" stroke="#0f7040" stroke-width="0.9"/>
+            <rect x="162" y="68" width="22" height="17" rx="3" fill="#f0fdf4" stroke="#0f7040" stroke-width="0.9"/>
+            <rect x="214" y="68" width="22" height="17" rx="3" fill="#f0fdf4" stroke="#0f7040" stroke-width="0.9"/>
+            <text x="23"  y="79.5" text-anchor="middle" font-family="DM Mono,monospace" font-size="8.5" fill="#0f7040">9  6</text>
+            <text x="89"  y="79.5" text-anchor="middle" font-family="DM Mono,monospace" font-size="8.5" fill="#0f7040">2</text>
+            <text x="173" y="79.5" text-anchor="middle" font-family="DM Mono,monospace" font-size="8.5" fill="#0f7040">9</text>
+            <text x="225" y="79.5" text-anchor="middle" font-family="DM Mono,monospace" font-size="8.5" fill="#0f7040">1</text>
+            <!-- Divisor -->
+            <line x1="4" y1="91" x2="261" y2="91" stroke="#e5e7eb" stroke-width="0.6"/>
+            <!-- Resultado -->
+            <rect x="54" y="94" width="158" height="13" rx="3" fill="#d8f5e8" stroke="#0f7040" stroke-width="0.8"/>
+            <text x="133" y="103.5" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#0f7040">1  2  6  9  9  ✓  intercalado</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHELLSORT + HEAPSORT — 2 colunas compactas -->
+    <div class="g2">
+
+      <div class="card unstable">
+        <div class="card-head">
+          <div class="card-name">ShellSort <span class="chip">Inserção</span></div>
+          <span class="badge i">Instável</span>
+        </div>
+        <ul class="bl">
+          <li><b>Extensão do InsertionSort</b> com distância <b>gap</b></li>
+          <li>Compara elementos a <b>gap posições</b> de distância</li>
+          <li>O gap começa grande e diminui até <b>gap = 1</b></li>
+          <li>Em gap = 1 executa o InsertionSort convencional</li>
+          <li>O mais eficiente <b>entre os O(n²)</b></li>
+        </ul>
+        <div class="cpx">
+          <div class="cpx-item cpx-b"><span class="cl">Melhor</span><span class="cv">O(n log n)</span></div>
+          <div class="cpx-item cpx-am"><span class="cl">Médio</span><span class="cv">Dep. gap</span></div>
+          <div class="cpx-item cpx-p"><span class="cl">Pior</span><span class="cv">O(n²)</span></div>
+        </div>
+        <!-- gap visual simples -->
+        <div style="margin-top:10px;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;">
+          <div style="font-size:7px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:6px;">Comparações com gap = 3</div>
+          <svg viewBox="0 0 218 38" width="100%" style="display:block">
+            <rect x="6"   y="8" width="24" height="15" rx="3" fill="#dbeafe" stroke="#1d6fa4" stroke-width="0.8"/>
+            <rect x="38"  y="8" width="24" height="15" rx="3" fill="#dbeafe" stroke="#1d6fa4" stroke-width="0.8"/>
+            <rect x="70"  y="8" width="24" height="15" rx="3" fill="#dbeafe" stroke="#1d6fa4" stroke-width="0.8"/>
+            <rect x="102" y="8" width="24" height="15" rx="3" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+            <rect x="134" y="8" width="24" height="15" rx="3" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+            <rect x="166" y="8" width="24" height="15" rx="3" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+            <text x="18"  y="19" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#1d6fa4">8</text>
+            <text x="50"  y="19" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#1d6fa4">3</text>
+            <text x="82"  y="19" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#1d6fa4">6</text>
+            <text x="114" y="19" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#7c3aed" font-weight="600">1</text>
+            <text x="146" y="19" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#7c3aed" font-weight="600">9</text>
+            <text x="178" y="19" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#7c3aed" font-weight="600">4</text>
+            <path d="M18,8 Q66,0 114,8" stroke="#7c3aed" fill="none" stroke-width="1.2" stroke-dasharray="3,2"/>
+            <path d="M50,8 Q98,0 146,8" stroke="#7c3aed" fill="none" stroke-width="1.2" stroke-dasharray="3,2"/>
+            <path d="M82,8 Q130,0 178,8" stroke="#7c3aed" fill="none" stroke-width="1.2" stroke-dasharray="3,2"/>
+            <text x="109" y="32" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="7" fill="#7c3aed">↑ pares comparados a 3 posições de distância</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card unstable">
+        <div class="card-head">
+          <div class="card-name">HeapSort <span class="chip">Seleção</span></div>
+          <span class="badge i">Instável</span>
+        </div>
+        <ul class="bl">
+          <li>Usa estrutura de dados <b>heap</b> (árvore binária)</li>
+          <li>Insere todos os elementos na heap</li>
+          <li>Remove o <b>elemento raiz</b> (máximo) repetidamente</li>
+          <li>O(n log n) garantido · memória <b>constante</b> in-place</li>
+        </ul>
+        <div class="cpx">
+          <div class="cpx-item cpx-b"><span class="cl">Melhor</span><span class="cv">O(n log n)</span></div>
+          <div class="cpx-item cpx-g"><span class="cl">Médio</span><span class="cv">O(n log n)</span></div>
+          <div class="cpx-item cpx-g"><span class="cl">Pior</span><span class="cv">O(n log n)</span></div>
+        </div>
+        <!-- heap tree visual -->
+        <div style="margin-top:10px;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;">
+          <div style="font-size:7px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:6px;">Max-Heap: [5, 4, 3, 2, 1]</div>
+          <svg viewBox="0 0 218 68" width="100%" style="display:block">
+            <line x1="109" y1="22" x2="70"  y2="38" stroke="#cbd5e1" stroke-width="1.2"/>
+            <line x1="109" y1="22" x2="148" y2="38" stroke="#cbd5e1" stroke-width="1.2"/>
+            <line x1="70"  y1="52" x2="50"  y2="58" stroke="#cbd5e1" stroke-width="1.2"/>
+            <line x1="70"  y1="52" x2="90"  y2="58" stroke="#cbd5e1" stroke-width="1.2"/>
+            <circle cx="109" cy="12" r="12" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+            <circle cx="70"  cy="45" r="12" fill="#dbeafe" stroke="#1d6fa4" stroke-width="1.2"/>
+            <circle cx="148" cy="45" r="12" fill="#dbeafe" stroke="#1d6fa4" stroke-width="1.2"/>
+            <circle cx="50"  cy="63" r="9"  fill="#f0fdf4" stroke="#0f7040" stroke-width="1"/>
+            <circle cx="90"  cy="63" r="9"  fill="#f0fdf4" stroke="#0f7040" stroke-width="1"/>
+            <text x="109" y="16"  text-anchor="middle" font-family="DM Mono,monospace" font-size="11" fill="#a05c00" font-weight="700">5</text>
+            <text x="70"  y="49"  text-anchor="middle" font-family="DM Mono,monospace" font-size="11" fill="#1d6fa4" font-weight="600">4</text>
+            <text x="148" y="49"  text-anchor="middle" font-family="DM Mono,monospace" font-size="11" fill="#1d6fa4" font-weight="600">3</text>
+            <text x="50"  y="67"  text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#0f7040" font-weight="600">2</text>
+            <text x="90"  y="67"  text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#0f7040" font-weight="600">1</text>
+            <text x="175" y="16"  font-family="DM Sans,sans-serif" font-size="7" fill="#a05c00" font-weight="700">raiz = máx</text>
+            <text x="175" y="27"  font-family="DM Sans,sans-serif" font-size="7" fill="#9ca3af">removido 1º</text>
+            <text x="175" y="48"  font-family="DM Sans,sans-serif" font-size="7" fill="#1d6fa4" font-weight="600">filhos</text>
+            <text x="175" y="65"  font-family="DM Sans,sans-serif" font-size="7" fill="#0f7040" font-weight="600">folhas</text>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- DADO CRÍTICO -->
+    <div class="sec"><div class="sec-line"></div><div class="sec-label">Para a Prova</div><div class="sec-line"></div></div>
+    <div class="alert">
+      <div class="alert-title">Dado Crítico — Decore isso!</div>
+      <p>
+        <b>Estáveis → BIM:</b> Bubble, Insertion, Merge. &nbsp;·&nbsp;
+        <b>O(n log n) garantido em todos os casos:</b> MergeSort e HeapSort.<br>
+        <b>QuickSort</b>: mais rápido na prática, mas pior caso <b>O(n²)</b> com pivô ruim. &nbsp;·&nbsp;
+        <b>SelectionSort</b>: O(n²) em <b>todos</b> os casos, sem exceção.
+      </p>
+    </div>
+
+    <!-- QUESTÕES 2 COLUNAS -->
+    <div class="sec"><div class="sec-line"></div><div class="sec-label">Questões de Prova Comentadas</div><div class="sec-line"></div></div>
+    <div class="card">
+      <div class="q-grid">
+        <div class="q-col">
+          <div class="q-item"><span class="q-text">São exemplos de algoritmos de ordenação: BubbleSort, QuickSort e InsertionSort.</span><span class="verdict vc">Certo</span></div>
+          <div class="q-item"><span class="q-text">A Busca Sequencial é um algoritmo de ordenação de dados.</span><span class="verdict ve">Errado</span></div>
+          <div class="q-item"><span class="q-text">O BubbleSort é classificado como ordenação por troca.</span><span class="verdict vc">Certo</span></div>
+        </div>
+        <div class="q-col">
+          <div class="q-item"><span class="q-text">MergeSort e HeapSort possuem complexidade O(n log n) em todos os casos.</span><span class="verdict vc">Certo</span></div>
+          <div class="q-item"><span class="q-text">O QuickSort é um algoritmo estável de ordenação por troca.</span><span class="verdict ve">Errado</span></div>
+          <div class="q-item"><span class="q-text">O SelectionSort possui melhor caso O(n) quando a lista já está ordenada.</span><span class="verdict ve">Errado</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="foot"><span>Banco do Brasil 2026 · Desenvolvimento de Software</span><span>Estratégia Concursos · Aula 01</span></div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PG 3 — COMPLEXIDADE + RANKING + PESQUISA
+══════════════════════════════════════════ -->
+<div class="page">
+  <div class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-label">Informática · Desenvolvimento de Software · Aula 01</div>
+        <div class="hero-title">Complexidade <em>&</em> Pesquisa</div>
+        <div class="hero-sub">Notação Big-O · Curvas de Crescimento · Ranking · Busca Sequencial · Busca Binária</div>
+      </div>
+      <div style="text-align:right"><div class="hero-num">03</div><div class="hero-of">de 03</div></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <div class="sec"><div class="sec-line"></div><div class="sec-label">Notação Big-O — Complexidade de Algoritmos</div><div class="sec-line"></div></div>
+    <div class="g21">
+
+      <div class="card" style="padding:11px 13px;">
+        <div class="card-head" style="margin-bottom:6px">
+          <div class="card-name">Curvas de Crescimento</div>
+          <span style="font-size:7.5px;color:var(--muted)">n = tamanho da entrada · y = operações</span>
+        </div>
+        <div class="chart-wrap"><canvas id="bigo-chart"></canvas></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="card shaded">
+          <div class="card-name" style="font-size:11px;margin-bottom:6px">Conceito</div>
+          <ul class="bl">
+            <li>Mede o <b>custo computacional</b> independente de hardware</li>
+            <li><b>O (Big-O):</b> pior caso</li>
+            <li><b>Ω (Omega):</b> melhor caso</li>
+            <li><b>Θ (Theta):</b> caso médio</li>
+            <li>Concursos cobram principalmente <b>Big-O</b></li>
+            <li>Base do logaritmo é <b>irrelevante</b></li>
+          </ul>
+        </div>
+        <div class="card">
+          <div style="font-size:7px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Crescimento Crescente</div>
+          <div class="bigo-grid">
+            <div class="bigo-row"><div class="bigo-dot" style="background:#9ca3af"></div><span class="bigo-n" style="color:#6b7280">O(1)</span><span class="bigo-k">Constante</span></div>
+            <div class="bigo-row"><div class="bigo-dot" style="background:#0f7040"></div><span class="bigo-n" style="color:#0f7040">O(log n)</span><span class="bigo-k">Logarítmica</span></div>
+            <div class="bigo-row"><div class="bigo-dot" style="background:#1d6fa4"></div><span class="bigo-n" style="color:#1d6fa4">O(n)</span><span class="bigo-k">Linear</span></div>
+            <div class="bigo-row"><div class="bigo-dot" style="background:#7c3aed"></div><span class="bigo-n" style="color:#7c3aed">O(n log n)</span><span class="bigo-k">Log-linear</span></div>
+            <div class="bigo-row"><div class="bigo-dot" style="background:#b81c1c"></div><span class="bigo-n" style="color:#b81c1c">O(n²)</span><span class="bigo-k">Quadrática</span></div>
+            <div class="bigo-row"><div class="bigo-dot" style="background:#6b21a8"></div><span class="bigo-n" style="color:#6b21a8">O(cⁿ)</span><span class="bigo-k">Exponencial</span></div>
+            <div class="bigo-row"><div class="bigo-dot" style="background:#0c0a09"></div><span class="bigo-n" style="color:#0c0a09">O(n!)</span><span class="bigo-k">Fatorial</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RANKING -->
+    <div class="sec"><div class="sec-line"></div><div class="sec-label">Ranking por Desempenho — Caso Médio</div><div class="sec-line"></div></div>
+    <div class="card g1">
+      <div class="rank-table">
+        <div class="rank-row">
+          <span class="rank-name">QuickSort</span>
+          <span class="rank-case">O(n log n) médio</span>
+          <div class="rank-track"><div class="rank-fill" style="width:95%;background:linear-gradient(to right,#0f7040,#22c55e)"></div></div>
+          <span class="rank-label" style="color:var(--green)">✦ top</span>
+        </div>
+        <div class="rank-row">
+          <span class="rank-name">MergeSort</span>
+          <span class="rank-case">O(n log n) sempre</span>
+          <div class="rank-track"><div class="rank-fill" style="width:87%;background:linear-gradient(to right,#0f7040,#22c55e)"></div></div>
+          <span class="rank-label" style="color:var(--green)">rápido</span>
+        </div>
+        <div class="rank-row">
+          <span class="rank-name">HeapSort</span>
+          <span class="rank-case">O(n log n) sempre</span>
+          <div class="rank-track"><div class="rank-fill" style="width:78%;background:linear-gradient(to right,#0f7040,#4ade80)"></div></div>
+          <span class="rank-label" style="color:var(--green)">rápido</span>
+        </div>
+        <div class="rank-row">
+          <span class="rank-name">ShellSort</span>
+          <span class="rank-case">depende do gap</span>
+          <div class="rank-track"><div class="rank-fill" style="width:55%;background:linear-gradient(to right,#a05c00,#f59e0b)"></div></div>
+          <span class="rank-label" style="color:var(--amber)">médio</span>
+        </div>
+        <div class="rank-row">
+          <span class="rank-name">InsertionSort</span>
+          <span class="rank-case">O(n²) médio</span>
+          <div class="rank-track"><div class="rank-fill" style="width:28%;background:linear-gradient(to right,#b81c1c,#f87171)"></div></div>
+          <span class="rank-label" style="color:var(--red)">lento</span>
+        </div>
+        <div class="rank-row">
+          <span class="rank-name">SelectionSort</span>
+          <span class="rank-case">O(n²) sempre</span>
+          <div class="rank-track"><div class="rank-fill" style="width:18%;background:linear-gradient(to right,#b81c1c,#f87171)"></div></div>
+          <span class="rank-label" style="color:var(--red)">lento</span>
+        </div>
+        <div class="rank-row">
+          <span class="rank-name">BubbleSort</span>
+          <span class="rank-case">O(n²) médio</span>
+          <div class="rank-track"><div class="rank-fill" style="width:13%;background:linear-gradient(to right,#991b1b,#f87171)"></div></div>
+          <span class="rank-label" style="color:var(--red)">mais lento</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PESQUISA -->
+    <div class="sec"><div class="sec-line"></div><div class="sec-label">Pesquisa de Dados</div><div class="sec-line"></div></div>
+    <div class="g2">
+
+      <div class="card stable">
+        <div class="card-head"><div class="card-name">Busca Sequencial <span class="chip">Linear</span></div></div>
+        <ul class="bl">
+          <li>Inspeciona posições <b>uma por uma</b>, da primeira à última</li>
+          <li>Funciona em listas <b>ordenadas ou não ordenadas</b></li>
+          <li>Melhor: 1ª posição → 1 comparação</li>
+          <li>Pior: última posição → N comparações</li>
+          <li>Caso médio: (N+1)/2 comparações</li>
+          <li><b>Não é</b> método de ordenação — erro frequente em prova!</li>
+        </ul>
+        <div class="cpx">
+          <div class="cpx-item cpx-b"><span class="cl">Melhor</span><span class="cv">O(1)</span></div>
+          <div class="cpx-item cpx-m"><span class="cl">Médio</span><span class="cv">O(n)</span></div>
+          <div class="cpx-item cpx-p"><span class="cl">Pior</span><span class="cv">O(n)</span></div>
+        </div>
+      </div>
+
+      <div class="card stable">
+        <div class="card-head"><div class="card-name">Busca Binária <span class="chip">Divisão-e-Conquista</span></div></div>
+        <ul class="bl">
+          <li>Requer vetor <b>previamente ordenado</b></li>
+          <li>Inspeciona o <b>elemento central</b> e descarta metade</li>
+          <li>X &lt; meio → busca à esquerda · X &gt; meio → direita</li>
+          <li>Muito mais eficiente para <b>grandes volumes</b></li>
+        </ul>
+        <div style="margin-top:8px;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;">
+          <div style="font-size:7px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:5px;">Buscar X = 7 em [1, 2, 4, 7, 9, 12, 15]</div>
+          <svg viewBox="0 0 250 36" width="100%" style="display:block">
+            <rect x="0"   y="2" width="26" height="15" rx="2" fill="#f6f8fc" stroke="#e5e7eb"/>
+            <rect x="30"  y="2" width="26" height="15" rx="2" fill="#f6f8fc" stroke="#e5e7eb"/>
+            <rect x="60"  y="2" width="26" height="15" rx="2" fill="#f6f8fc" stroke="#e5e7eb"/>
+            <rect x="90"  y="2" width="26" height="15" rx="2" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+            <rect x="120" y="2" width="26" height="15" rx="2" fill="#f6f8fc" stroke="#e5e7eb"/>
+            <rect x="150" y="2" width="26" height="15" rx="2" fill="#f6f8fc" stroke="#e5e7eb"/>
+            <rect x="180" y="2" width="30" height="15" rx="2" fill="#f6f8fc" stroke="#e5e7eb"/>
+            <text x="13"  y="13.5" text-anchor="middle" font-family="DM Mono,monospace" font-size="8.5" fill="#9ca3af">1</text>
+            <text x="43"  y="13.5" text-anchor="middle" font-family="DM Mono,monospace" font-size="8.5" fill="#9ca3af">2</text>
+            <text x="73"  y="13.5" text-anchor="middle" font-family="DM Mono,monospace" font-size="8.5" fill="#9ca3af">4</text>
+            <text x="103" y="13.5" text-anchor="middle" font-family="DM Mono,monospace" font-size="8.5" fill="#a05c00" font-weight="700">7</text>
+            <text x="133" y="13.5" text-anchor="middle" font-family="DM Mono,monospace" font-size="8.5" fill="#9ca3af">9</text>
+            <text x="163" y="13.5" text-anchor="middle" font-family="DM Mono,monospace" font-size="8.5" fill="#9ca3af">12</text>
+            <text x="195" y="13.5" text-anchor="middle" font-family="DM Mono,monospace" font-size="8.5" fill="#9ca3af">15</text>
+            <text x="103" y="25"   text-anchor="middle" font-family="DM Sans,sans-serif" font-size="7" fill="#a05c00">meio = 7 = X ✓</text>
+            <text x="210" y="12"   font-family="DM Sans,sans-serif" font-size="7.5" fill="#0f7040" font-weight="600">O(1)</text>
+            <text x="206" y="22"   font-family="DM Sans,sans-serif" font-size="7" fill="#6b7280">melhor caso</text>
+          </svg>
+        </div>
+        <div class="cpx">
+          <div class="cpx-item cpx-b"><span class="cl">Melhor</span><span class="cv">O(1)</span></div>
+          <div class="cpx-item cpx-g"><span class="cl">Médio</span><span class="cv">O(log n)</span></div>
+          <div class="cpx-item cpx-g"><span class="cl">Pior</span><span class="cv">O(log n)</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- MACETE -->
+    <div class="sec"><div class="sec-line"></div><div class="sec-label">Macete Final</div><div class="sec-line"></div></div>
+    <div class="alert">
+      <div class="alert-title">O que a Banca Cobra — 5 Pontos</div>
+      <p>
+        <b>(1)</b> Estáveis → <b>BIM</b>: Bubble, Insertion, Merge. &nbsp;·&nbsp;
+        <b>(2)</b> Tipos: Troca (Bubble/Quick) · Inserção (Insertion/Shell) · Seleção (Selection/Heap) · Intercalação (Merge).<br>
+        <b>(3)</b> Busca Sequencial <b>NÃO</b> é ordenação — é pesquisa. &nbsp;·&nbsp;
+        <b>(4)</b> Busca Binária exige lista <b>ordenada</b> · complexidade O(log n).<br>
+        <b>(5)</b> SelectionSort é O(n²) <b>sempre</b>. MergeSort e HeapSort: O(n log n) <b>garantido em todos os casos</b>.
+      </p>
+    </div>
+
+  </div>
+  <div class="foot"><span>Banco do Brasil 2026 · Desenvolvimento de Software</span><span>Estratégia Concursos · Aula 01</span></div>
+</div>
+
+<script>
+window.addEventListener('load', function() {
+  const ctx = document.getElementById('bigo-chart').getContext('2d');
+  const n = Array.from({length: 15}, (_, i) => i + 1);
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: n.map(String),
+      datasets: [
+        { label: 'O(1)',       data: n.map(() => 1),                   borderColor: '#9ca3af', borderWidth: 1.5, pointRadius: 0, tension: 0,   borderDash: [4,3] },
+        { label: 'O(log n)',   data: n.map(x => Math.log2(x)),         borderColor: '#0f7040', borderWidth: 2,   pointRadius: 0, tension: 0.3 },
+        { label: 'O(n)',       data: n.map(x => x),                    borderColor: '#1d6fa4', borderWidth: 2,   pointRadius: 0, tension: 0   },
+        { label: 'O(n log n)', data: n.map(x => x * Math.log2(x)),     borderColor: '#7c3aed', borderWidth: 2,   pointRadius: 0, tension: 0.3 },
+        { label: 'O(n²)',      data: n.map(x => Math.min(x*x, 215)),   borderColor: '#b81c1c', borderWidth: 2.5, pointRadius: 0, tension: 0.2 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { font: { family: 'DM Mono', size: 9 }, boxWidth: 14, boxHeight: 2, padding: 10, color: '#374151' }
+        },
+        tooltip: { enabled: false }
+      },
+      scales: {
+        x: {
+          grid: { color: '#f3f4f6' },
+          ticks: { font: { family: 'DM Mono', size: 8 }, color: '#9ca3af', maxTicksLimit: 8 },
+          title: { display: true, text: 'n (tamanho da entrada)', font: { family: 'DM Sans', size: 8.5, weight: '600' }, color: '#9ca3af' }
+        },
+        y: {
+          min: 0, max: 215,
+          grid: { color: '#f3f4f6' },
+          ticks: { font: { family: 'DM Mono', size: 8 }, color: '#9ca3af', maxTicksLimit: 6 },
+          title: { display: true, text: 'operações', font: { family: 'DM Sans', size: 8.5, weight: '600' }, color: '#9ca3af' }
+        }
+      }
+    }
+  });
+});
+</script>
+</body>
+</html>

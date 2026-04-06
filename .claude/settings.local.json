@@ -17,7 +17,17 @@
       "Bash(chcp 65001)",
       "Bash(PYTHONIOENCODING=utf-8 notebooklm source:*)",
       "Bash(PYTHONIOENCODING=utf-8 notebooklm generate:*)",
-      "Bash(PYTHONIOENCODING=utf-8 notebooklm ask:*)"
+      "Bash(PYTHONIOENCODING=utf-8 notebooklm ask:*)",
+      "mcp__claude_ai_Canva__generate-design",
+      "Bash(python -c \"import weasyprint; print\\('weasyprint ok'\\)\")",
+      "Bash(python -c \"import pdfkit; print\\('pdfkit ok'\\)\")",
+      "Bash(python -c \"import reportlab; print\\('reportlab ok'\\)\")",
+      "Bash(where chrome:*)",
+      "Bash(where chromium:*)",
+      "Read(//c/Program Files/Google/Chrome/Application/**)",
+      "Bash('/c/Program Files/Google/Chrome/Application/chrome.exe' --headless=new --disable-gpu --no-sandbox '--print-to-pdf=C:/Users/marce/OneDrive/02. Pessoal/Estudo/studei-concursos/Materias/DesenvolvimentoSoftware/Aula01-EstruturasDadosAlgoritmos/resumo-01-metodos-ordenacao.pdf' --print-to-pdf-no-header --no-pdf-header-footer 'file:///C:/Users/marce/OneDrive/02. Pessoal/Estudo/studei-concursos/Materias/DesenvolvimentoSoftware/Aula01-EstruturasDadosAlgoritmos/resumo-01-metodos-ordenacao.html')",
+      "Bash(echo \"Exit code: $?\")",
+      "Bash(echo \"Exit: $?\")"
     ]
   }
 }

@@ -1,0 +1,205 @@
+MÉTODOS DE ORDENAÇÃO
+Informática · Desenvolvimento de Software · Aula 01
+Banco do Brasil 2026 · Estratégia Concursos
+
+
+════════════════════════════════════════
+PÁGINA 1 — CONCEITOS BÁSICOS
+════════════════════════════════════════
+
+── DEFINIÇÃO ──────────────────────────
+
+- Algoritmos que posicionam elementos em ordem definida
+- Objetivo: acesso rápido e eficiente aos dados
+- Aplicados sobre estruturas de dados (vetores, listas)
+- Principais: Bubble, Insertion, Selection, Quick, Shell, Merge, Heap
+
+
+── ESTABILIDADE ───────────────────────
+
+- Algoritmo estável: preserva a ordem relativa de chaves iguais
+- Algoritmo instável: pode trocar a posição de elementos com chaves idênticas
+
+ESTÁVEIS:   BubbleSort · InsertionSort · MergeSort
+INSTÁVEIS:  SelectionSort · QuickSort · HeapSort · ShellSort
+
+
+── TABELA COMPARATIVA ─────────────────
+
+Algoritmo      Tipo           Estável   Melhor       Médio          Pior
+─────────────────────────────────────────────────────────────────────────
+BubbleSort     Troca          Sim       O(n)         O(n²)          O(n²)
+InsertionSort  Inserção       Sim       O(n)         O(n²)          O(n²)
+SelectionSort  Seleção        Não       O(n²)        O(n²)          O(n²)
+QuickSort      Troca          Não       O(n log n)   O(n log n)     O(n²)
+ShellSort      Inserção       Não       O(n log n)   Dep. do gap    O(n²)
+MergeSort      Intercalação   Sim       O(n log n)   O(n log n)     O(n log n)
+HeapSort       Seleção        Não       O(n log n)   O(n log n)     O(n log n)
+
+
+── ALGORITMOS O(n²) ───────────────────
+
+BUBBLESORT (Troca) — Estável
+- Compara pares adjacentes sucessivamente
+- Maior elemento "sobe" a cada iteração
+- Após n−1 iterações: lista ordenada
+- Simples, mas lento para listas grandes
+  Melhor: O(n) · Médio: O(n²) · Pior: O(n²)
+
+INSERTIONSORT (Inserção) — Estável
+- Divide a lista em parte esquerda (ordenada) e direita
+- Insere cada elemento do lado direito na posição correta à esquerda
+- Ótimo para listas quase ordenadas ou pequenas
+- Melhor desempenho absoluto que BubbleSort
+  Melhor: O(n) · Médio: O(n²) · Pior: O(n²)
+
+SELECTIONSORT (Seleção) — Instável
+- Seleciona o menor elemento da parte direita e troca com o início
+- Ponto forte: realiza poucas operações de swap
+- Parte esquerda (ordenada) cresce; direita diminui
+- Desempenho: melhor que Bubble, pior que Insertion
+  Melhor: O(n²) · Médio: O(n²) · Pior: O(n²)
+
+
+════════════════════════════════════════
+PÁGINA 2 — ALGORITMOS EFICIENTES
+════════════════════════════════════════
+
+── ALGORITMOS O(n log n) ──────────────
+
+QUICKSORT (Troca · Divisão-e-Conquista) — Instável
+- Estratégia Divisão-e-Conquista: divide a lista por um pivô
+- Parte esquerda: todos menores que o pivô; direita: maiores
+- As partes são ordenadas recursivamente
+- Método mais utilizado na prática — extremamente rápido
+- Pode ser paralelizado; pivô mal escolhido = pior caso O(n²)
+- Melhor caso: pivô divide em subconjuntos de mesmo tamanho
+  Melhor: O(n log n) · Médio: O(n log n) · Pior: O(n²)
+
+SHELLSORT (Inserção) — Instável
+- Extensão/refinamento do InsertionSort
+- Resolve o problema do menor item estar na posição mais à direita
+- Divide o vetor em segmentos de tamanho gap e aplica InsertionSort em cada
+- O gap vai diminuindo até chegar a 1 (InsertionSort padrão)
+- O mais eficiente entre os O(n²); caso médio depende do gap
+  Melhor: O(n log n) · Médio: Dep. do gap · Pior: O(n²)
+
+MERGESORT (Intercalação · Divisão-e-Conquista) — Estável
+- Estratégia Divisão-e-Conquista: decompõe o problema recursivamente
+- Divide a lista em duas metades, ordena cada uma, depois intercala
+- Complexidade garantida O(n log n) em todos os casos
+- Pode ser paralelizado; estável — preserva ordem de iguais
+- Desvantagem: requer memória auxiliar
+  Melhor: O(n log n) · Médio: O(n log n) · Pior: O(n log n)
+
+HEAPSORT (Seleção) — Instável
+- Usa a estrutura de dados heap para ordenar elementos
+- Insere todos os elementos em um heap; remove sucessivamente o menor/maior
+- A heap pode ser representada como árvore ou vetor
+- Complexidade garantida O(n log n) em todos os casos
+- Memória auxiliar constante durante a execução (in-place)
+  Melhor: O(n log n) · Médio: O(n log n) · Pior: O(n log n)
+
+
+── DADO CRÍTICO ───────────────────────
+
+Métodos Estáveis: Bubble, Insertion e Merge
+  Macete: BIM — Bolha Insere Mistura
+
+Métodos Instáveis: Selection, Quick, Heap e Shell
+
+Únicos garantidos O(n log n) em todos os casos: MergeSort e HeapSort
+
+QuickSort é o mais rápido na prática, mas tem pior caso O(n²)
+quando o pivô é mal escolhido.
+
+ATENÇÃO: BubbleSort e InsertionSort têm melhor caso O(n) — quando
+a lista já está ordenada. SelectionSort é O(n²) em todos os casos,
+sem exceção.
+
+
+── QUESTÕES DE PROVA ──────────────────
+
+[CERTO]  São exemplos de algoritmos de ordenação: BubbleSort, QuickSort e InsertionSort.
+[ERRADO] A Busca Sequencial é um algoritmo de ordenação de dados.
+[CERTO]  O método BubbleSort é classificado como ordenação por troca.
+[CERTO]  O MergeSort e o HeapSort possuem complexidade O(n log n) em todos os casos.
+[ERRADO] O QuickSort é um algoritmo estável de ordenação por troca.
+[ERRADO] O SelectionSort possui melhor caso O(n), pois não realiza trocas quando a lista já está ordenada.
+
+
+════════════════════════════════════════
+PÁGINA 3 — COMPLEXIDADE E PESQUISA
+════════════════════════════════════════
+
+── NOTAÇÃO BIG-O ──────────────────────
+
+Mede o custo computacional (tempo/espaço) de um algoritmo.
+Independe do hardware, compilador ou linguagem.
+
+Big-O (O)     → pior caso
+Big-Omega (Ω) → melhor caso
+Big-Theta (Θ) → caso médio
+
+Concursos geralmente cobram apenas o pior caso (Big-O).
+A base do logaritmo é irrelevante na notação assintótica.
+
+Notação        Nome
+─────────────────────────────
+O(1)           Constante
+O(log n)       Logarítmica
+O(n)           Linear
+O(n log n)     Log-linear
+O(n²)          Quadrática
+O(n³)          Cúbica
+O(cⁿ)          Exponencial
+O(n!)          Fatorial
+
+Crescimento: O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(cⁿ) < O(n!)
+
+
+── PESQUISA DE DADOS ──────────────────
+
+BUSCA SEQUENCIAL (Linear)
+- Inspeciona posições do vetor uma por uma, da primeira à última
+- Funciona em listas ordenadas ou não ordenadas
+- Aceitável para listas pequenas; lenta para grandes volumes
+- Melhor caso: elemento na 1ª posição → 1 comparação
+- Pior caso: elemento na última posição → N comparações
+- Caso médio: (N+1)/2 comparações
+- NÃO é método de ordenação! — erro frequente em prova
+  Melhor: O(1) · Médio: O(n) · Pior: O(n)
+
+BUSCA BINÁRIA (Divisão-e-Conquista)
+- Requer vetor previamente ordenado
+- Inspeciona o elemento do meio; descarta metade do espaço a cada iteração
+- Se X < meio → busca na metade esquerda; X > meio → metade direita
+- Muito mais eficiente que a busca sequencial para grandes volumes
+  Melhor: O(1) · Médio: O(log n) · Pior: O(log n)
+
+
+── COMPARATIVO: SEQUENCIAL vs. BINÁRIA ─
+
+Critério         Busca Sequencial          Busca Binária
+──────────────────────────────────────────────────────────
+Pré-requisito    Nenhum                    Vetor ordenado
+Complexidade     O(n)                      O(log n)
+Quando usar      Listas pequenas/dinâmicas Listas grandes/estáticas
+Estratégia       Linear, pos. por pos.     Divisão-e-conquista
+
+
+── MACETE FINAL ───────────────────────
+
+(1) Qual método é estável? → BIM: Bubble, Insertion, Merge.
+
+(2) Qual a classificação do algoritmo?
+    Troca:        Bubble, Quick
+    Inserção:     Insertion, Shell
+    Seleção:      Selection, Heap
+    Intercalação: Merge
+
+(3) Busca Sequencial NÃO é método de ordenação — é método de pesquisa.
+
+(4) Busca Binária exige lista ordenada; complexidade O(log n).
+
+(5) SelectionSort é O(n²) em todos os casos — sem exceção.
